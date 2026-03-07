@@ -5,7 +5,7 @@ import java.util.List;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
-import com.roque.ventas.dto.DetalleVentaResponseDTO;
+import com.roque.ventas.dto.response.DetalleVentaResponseDTO;
 import com.roque.ventas.entity.DetalleVenta;
 
 @Mapper(componentModel = "spring")

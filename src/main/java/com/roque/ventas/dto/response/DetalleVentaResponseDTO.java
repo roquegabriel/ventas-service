@@ -1,4 +1,4 @@
-package com.roque.ventas.dto;
+package com.roque.ventas.dto.response;
 
 import java.math.BigDecimal;
 

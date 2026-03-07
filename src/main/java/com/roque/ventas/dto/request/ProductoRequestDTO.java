@@ -1,4 +1,4 @@
-package com.roque.ventas.dto;
+package com.roque.ventas.dto.request;
 
 public class ProductoRequestDTO {
 

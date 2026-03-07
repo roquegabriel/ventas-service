@@ -4,8 +4,8 @@ import java.util.List;
 
 import org.mapstruct.Mapper;
 
-import com.roque.ventas.dto.ClienteRequestDTO;
-import com.roque.ventas.dto.ClienteResponseDTO;
+import com.roque.ventas.dto.request.ClienteRequestDTO;
+import com.roque.ventas.dto.response.ClienteResponseDTO;
 import com.roque.ventas.entity.Cliente;
 
 @Mapper(componentModel = "spring")

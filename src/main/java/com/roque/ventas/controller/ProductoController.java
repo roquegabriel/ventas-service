@@ -11,8 +11,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.roque.ventas.dto.ProductoRequestDTO;
-import com.roque.ventas.dto.ProductoResponseDTO;
+import com.roque.ventas.dto.request.ProductoRequestDTO;
+import com.roque.ventas.dto.response.ProductoResponseDTO;
 import com.roque.ventas.entity.Producto;
 import com.roque.ventas.mapper.ProductoMapper;
 import com.roque.ventas.service.ProductoService;
