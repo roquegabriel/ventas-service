@@ -9,29 +9,24 @@ import org.springframework.stereotype.Service;
 import com.roque.ventas.entity.Usuario;
 import com.roque.ventas.repository.UsuarioRepository;
 
+import lombok.RequiredArgsConstructor;
+
 @Service
-public class CustomUserDetailsService 
-       implements UserDetailsService {
+@RequiredArgsConstructor
+public class CustomUserDetailsService implements UserDetailsService {
 
     private final UsuarioRepository usuarioRepository;
 
-    public CustomUserDetailsService(
-            UsuarioRepository usuarioRepository) {
-        this.usuarioRepository = usuarioRepository;
-    }
-
     @Override
-    public UserDetails loadUserByUsername(String username)
-            throws UsernameNotFoundException {
-
-        Usuario usuario = usuarioRepository
-                .findByUsername(username)
-                .orElseThrow();
+    public UserDetails loadUserByUsername(String username) {
+        Usuario usuario = usuarioRepository.findByUsername(username)
+                .orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado"));
 
         return User.builder()
                 .username(usuario.getUsername())
                 .password(usuario.getPassword())
                 .roles(usuario.getRol())
+                .disabled(!usuario.getActivo())
                 .build();
     }
 }

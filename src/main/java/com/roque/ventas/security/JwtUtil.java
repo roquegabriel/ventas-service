@@ -4,37 +4,45 @@ package com.roque.ventas.security;
 import java.security.Key;
 import java.util.Date;
 
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
 
+import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
-import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 
-@Component
+@Service
 public class JwtUtil {
 
-    private final String SECRET = "clave_super_secreta";
-    
-    private Key getSigningKey() {
-        byte[] keyBytes = Decoders.BASE64.decode(this.SECRET);
-        return Keys.hmacShaKeyFor(keyBytes);
+    private static final String SECRET_KEY = "mi-clave-super-secreta-para-jwt-123456";
+
+    public String generarToken(String username, String rol) {
+        return Jwts.builder()
+                .setSubject(username)
+                .claim("rol", rol)
+                .setIssuedAt(new Date())
+                .setExpiration(new Date(System.currentTimeMillis() + 1000 * 60 * 60)) // 1 hora
+                .signWith(getKey(), SignatureAlgorithm.HS256)
+                .compact();
     }
 
-	public String generarToken(String username) {
-
-		return Jwts.builder().setSubject(username).setIssuedAt(new Date())
-				.setExpiration(new Date(System.currentTimeMillis() + 86400000))
-				.signWith(getSigningKey(), SignatureAlgorithm.HS256).compact();
+    public String obtenerUsername(String token) {
+        return getClaims(token).getSubject();
     }
 
-    public String extraerUsername(String token){
+    public boolean esTokenValido(String token) {
+        return !getClaims(token).getExpiration().before(new Date());
+    }
 
+    private Claims getClaims(String token) {
         return Jwts.parserBuilder()
-                .setSigningKey(SECRET.getBytes())
+                .setSigningKey(getKey())
                 .build()
                 .parseClaimsJws(token)
-                .getBody()
-                .getSubject();
+                .getBody();
+    }
+
+    private Key getKey() {
+        return Keys.hmacShaKeyFor(SECRET_KEY.getBytes());
     }
 }
