@@ -17,6 +17,7 @@ import com.roque.ventas.entity.Producto;
 import com.roque.ventas.mapper.ProductoMapper;
 import com.roque.ventas.service.ProductoService;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @RestController
@@ -28,7 +29,7 @@ public class ProductoController {
     private final ProductoMapper productoMapper;
 
     @PostMapping
-    public ResponseEntity<ProductoResponseDTO> crear(@RequestBody ProductoRequestDTO dto) {
+    public ResponseEntity<ProductoResponseDTO> crear(@Valid @RequestBody ProductoRequestDTO dto) {
         Producto producto = productoMapper.toEntity(dto);
         Producto creado = productoService.crearProducto(producto);
         return ResponseEntity.ok(productoMapper.toResponse(creado));

@@ -18,6 +18,7 @@ import com.roque.ventas.entity.Cliente;
 import com.roque.ventas.mapper.ClienteMapper;
 import com.roque.ventas.service.ClienteService;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @RestController
@@ -29,7 +30,7 @@ public class ClienteController {
     private final ClienteMapper clienteMapper;
 
     @PostMapping
-    public ResponseEntity<ClienteResponseDTO> crear(@RequestBody ClienteRequestDTO dto) {
+    public ResponseEntity<ClienteResponseDTO> crear(@Valid @RequestBody ClienteRequestDTO dto) {
         Cliente cliente = clienteMapper.toEntity(dto);
         Cliente creado = clienteService.crearCliente(cliente);
         return ResponseEntity.ok(clienteMapper.toResponse(creado));

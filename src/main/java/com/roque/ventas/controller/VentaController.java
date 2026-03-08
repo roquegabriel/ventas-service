@@ -18,6 +18,7 @@ import com.roque.ventas.entity.Venta;
 import com.roque.ventas.mapper.VentaMapper;
 import com.roque.ventas.service.VentaService;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @RestController
@@ -29,7 +30,7 @@ public class VentaController {
     private final VentaMapper ventaMapper;
 
     @PostMapping
-    public ResponseEntity<VentaResponseDTO> registrar(@RequestBody VentaRequestDTO dto) {
+    public ResponseEntity<VentaResponseDTO> registrar(@Valid @RequestBody VentaRequestDTO dto) {
 
         // Convertimos los detalles del DTO a entidades mínimas
         List<DetalleVenta> detalles = dto.getDetalles().stream()

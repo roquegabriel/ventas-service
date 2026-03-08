@@ -17,6 +17,7 @@ import com.roque.ventas.entity.Usuario;
 import com.roque.ventas.mapper.UsuarioMapper;
 import com.roque.ventas.service.UsuarioService;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @RestController
@@ -28,7 +29,7 @@ public class UsuarioController {
     private final UsuarioMapper usuarioMapper;
 
     @PostMapping
-    public ResponseEntity<UsuarioResponseDTO> crear(@RequestBody UsuarioRequestDTO dto) {
+    public ResponseEntity<UsuarioResponseDTO> crear(@Valid @RequestBody UsuarioRequestDTO dto) {
         Usuario usuario = usuarioMapper.toEntity(dto);
         Usuario creado = usuarioService.crearUsuario(usuario);
         return ResponseEntity.ok(usuarioMapper.toResponse(creado));
