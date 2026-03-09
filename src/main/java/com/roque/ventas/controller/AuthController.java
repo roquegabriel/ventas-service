@@ -13,8 +13,10 @@ import org.springframework.web.bind.annotation.RestController;
 import com.roque.ventas.dto.request.LoginRequest;
 import com.roque.ventas.entity.Usuario;
 import com.roque.ventas.repository.UsuarioRepository;
-import com.roque.ventas.security.JwtUtil;
+import com.roque.ventas.security.JwtService;
+import com.roque.ventas.service.LogoutService;
 
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 
 @RestController
@@ -23,8 +25,9 @@ import lombok.RequiredArgsConstructor;
 public class AuthController {
 
     private final AuthenticationManager authenticationManager;
-    private final JwtUtil jwtUtil;
+    private final JwtService jwtUtil;
     private final UsuarioRepository usuarioRepository;
+    private final LogoutService logoutService;
 
     @PostMapping("/login")
     public ResponseEntity<Map<String, String>> login(@RequestBody LoginRequest request) {
@@ -39,5 +42,21 @@ public class AuthController {
         String token = jwtUtil.generarToken(usuario.getUsername(), usuario.getRol());
 
         return ResponseEntity.ok(Map.of("token", token));
+    }
+    
+    @PostMapping("/logout")
+    public ResponseEntity<?> logout(HttpServletRequest request) {
+
+        String authHeader = request.getHeader("Authorization");
+
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+            return ResponseEntity.badRequest().body("Token no encontrado");
+        }
+
+        String token = authHeader.substring(7);
+
+        logoutService.logout(token);
+
+        return ResponseEntity.ok("Logout exitoso");
     }
 }

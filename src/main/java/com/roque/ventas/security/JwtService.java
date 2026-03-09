@@ -2,6 +2,8 @@ package com.roque.ventas.security;
 
 
 import java.security.Key;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.Date;
 
 import org.springframework.stereotype.Service;
@@ -12,7 +14,7 @@ import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
 
 @Service
-public class JwtUtil {
+public class JwtService {
 
     private static final String SECRET_KEY = "mi-clave-super-secreta-para-jwt-123456";
 
@@ -34,6 +36,13 @@ public class JwtUtil {
         return !getClaims(token).getExpiration().before(new Date());
     }
 
+    public LocalDateTime getExpiration(String token) {
+        Date expiration = getClaims(token).getExpiration();
+        return expiration.toInstant()
+                .atZone(ZoneId.systemDefault())
+                .toLocalDateTime();
+    }
+    
     private Claims getClaims(String token) {
         return Jwts.parserBuilder()
                 .setSigningKey(getKey())
