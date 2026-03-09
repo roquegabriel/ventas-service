@@ -18,12 +18,12 @@ public class JwtService {
 
     private static final String SECRET_KEY = "mi-clave-super-secreta-para-jwt-123456";
 
-    public String generarToken(String username, String rol) {
+    public String generarAccessToken(String username, String rol) {
         return Jwts.builder()
                 .setSubject(username)
                 .claim("rol", rol)
                 .setIssuedAt(new Date())
-                .setExpiration(new Date(System.currentTimeMillis() + 1000 * 60 * 60)) // 1 hora
+                .setExpiration(new Date(System.currentTimeMillis() + 1000 * 60 * 15)) // 15 minutos
                 .signWith(getKey(), SignatureAlgorithm.HS256)
                 .compact();
     }
