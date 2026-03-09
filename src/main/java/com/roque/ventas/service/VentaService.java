@@ -2,7 +2,6 @@ package com.roque.ventas.service;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -36,8 +35,6 @@ public class VentaService {
                 .cliente(cliente)
                 .usuario(usuario)
                 .fecha(LocalDate.now())
-                .createdAt(LocalDateTime.now())
-                .updatedAt(LocalDateTime.now())
                 .build();
 
         BigDecimal total = BigDecimal.ZERO;
@@ -56,8 +53,6 @@ public class VentaService {
             d.setVenta(venta);
             d.setPrecioUnitario(producto.getPrecio());
             d.setSubtotal(subtotal);
-            d.setCreatedAt(LocalDateTime.now());
-            d.setUpdatedAt(LocalDateTime.now());
 
             total = total.add(subtotal);
         }

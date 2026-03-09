@@ -1,6 +1,5 @@
 package com.roque.ventas.service;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -18,8 +17,6 @@ public class UsuarioService {
 
     public Usuario crearUsuario(Usuario usuario) {
         usuario.setActivo(true);
-        usuario.setCreatedAt(LocalDateTime.now());
-        usuario.setUpdatedAt(LocalDateTime.now());
         return usuarioRepository.save(usuario);
     }
 
@@ -35,7 +32,6 @@ public class UsuarioService {
     public Usuario desactivar(Long id) {
         Usuario usuario = obtenerPorId(id);
         usuario.setActivo(false);
-        usuario.setUpdatedAt(LocalDateTime.now());
         return usuarioRepository.save(usuario);
     }
 }

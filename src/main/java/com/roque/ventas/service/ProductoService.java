@@ -1,6 +1,5 @@
 package com.roque.ventas.service;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -17,8 +16,6 @@ public class ProductoService {
     private final ProductoRepository productoRepository;
 
     public Producto crearProducto(Producto producto) {
-        producto.setCreatedAt(LocalDateTime.now());
-        producto.setUpdatedAt(LocalDateTime.now());
         return productoRepository.save(producto);
     }
 
@@ -37,7 +34,6 @@ public class ProductoService {
         producto.setDescripcion(datos.getDescripcion());
         producto.setPrecio(datos.getPrecio());
         producto.setStock(datos.getStock());
-        producto.setUpdatedAt(LocalDateTime.now());
         return productoRepository.save(producto);
     }
 
@@ -49,7 +45,6 @@ public class ProductoService {
         }
 
         producto.setStock(producto.getStock() - cantidad);
-        producto.setUpdatedAt(LocalDateTime.now());
         productoRepository.save(producto);
     }
 }

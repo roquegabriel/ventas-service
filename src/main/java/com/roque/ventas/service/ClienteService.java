@@ -1,6 +1,5 @@
 package com.roque.ventas.service;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -17,8 +16,6 @@ public class ClienteService {
     private final ClienteRepository clienteRepository;
 
     public Cliente crearCliente(Cliente cliente) {
-        cliente.setCreatedAt(LocalDateTime.now());
-        cliente.setUpdatedAt(LocalDateTime.now());
         return clienteRepository.save(cliente);
     }
 
@@ -38,7 +35,6 @@ public class ClienteService {
         cliente.setEmail(datos.getEmail());
         cliente.setTelefono(datos.getTelefono());
         cliente.setDireccion(datos.getDireccion());
-        cliente.setUpdatedAt(LocalDateTime.now());
         return clienteRepository.save(cliente);
     }
 

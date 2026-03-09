@@ -2,7 +2,14 @@ package com.roque.ventas.entity;
 
 import java.time.LocalDateTime;
 
+import org.springframework.data.annotation.CreatedBy;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.LastModifiedBy;
+import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
+
 import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -13,6 +20,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Entity
+@EntityListeners(AuditingEntityListener.class)
 @Table(name = "usuarios")
 @Data
 @NoArgsConstructor
@@ -34,7 +42,16 @@ public class Usuario {
 
     private Boolean activo;
 
-    private LocalDateTime createdAt;
 
-    private LocalDateTime updatedAt;
+    @CreatedBy
+    private String creadoPor;
+
+    @LastModifiedBy
+    private String modificadoPor;
+
+    @CreatedDate
+    private LocalDateTime fechaCreacion;
+
+    @LastModifiedDate
+    private LocalDateTime fechaModificacion;
 }
