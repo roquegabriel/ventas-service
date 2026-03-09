@@ -16,8 +16,10 @@ public class LogoutService {
 
     private final BlacklistRepository blacklistRepository;
     private final JwtService jwtService;
+    private final RefreshTokenService refreshTokenService;
 
     public void logout(String token) {
+        // 1) Blacklist del access token
         LocalDateTime expiration = jwtService.getExpiration(token);
 
         blacklistRepository.save(
@@ -26,9 +28,14 @@ public class LogoutService {
                         .expiration(expiration)
                         .build()
         );
+
+        // 2) Revocar todos los refresh tokens del usuario
+        String username = jwtService.obtenerUsername(token);
+        refreshTokenService.revocarTodosPorUsuario(username);
     }
 
     public boolean isBlacklisted(String token) {
         return blacklistRepository.existsById(token);
     }
 }
+

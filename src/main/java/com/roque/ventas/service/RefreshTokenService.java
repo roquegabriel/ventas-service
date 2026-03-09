@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import com.roque.ventas.entity.RefreshToken;
 import com.roque.ventas.repository.RefreshTokenRepository;
 
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -47,6 +48,11 @@ public class RefreshTokenService {
     public void revocar(RefreshToken refreshToken) {
         refreshToken.setRevoked(true);
         refreshTokenRepository.save(refreshToken);
+    }
+    
+    @Transactional
+    public void revocarTodosPorUsuario(String username) {
+        refreshTokenRepository.revokeAllByUsername(username);
     }
 }
 

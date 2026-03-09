@@ -68,6 +68,7 @@ public class AuthController {
 
         return ResponseEntity.ok("Logout exitoso");
     }
+
     
     @PostMapping("/refresh")
     public ResponseEntity<AuthResponseDTO> refresh(@RequestBody RefreshRequestDTO request) {
