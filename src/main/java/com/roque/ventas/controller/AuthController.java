@@ -15,6 +15,7 @@ import com.roque.ventas.entity.RefreshToken;
 import com.roque.ventas.entity.Usuario;
 import com.roque.ventas.repository.UsuarioRepository;
 import com.roque.ventas.security.JwtService;
+import com.roque.ventas.service.AuditoriaEventoService;
 import com.roque.ventas.service.LogoutService;
 import com.roque.ventas.service.RefreshTokenService;
 
@@ -31,9 +32,10 @@ public class AuthController {
     private final UsuarioRepository usuarioRepository;
     private final LogoutService logoutService;
     private final RefreshTokenService refreshTokenService;
+    private final AuditoriaEventoService auditoriaEventoService;
 
     @PostMapping("/login")
-    public ResponseEntity<AuthResponseDTO> login(@RequestBody LoginRequest request) {
+    public ResponseEntity<AuthResponseDTO> login(@RequestBody LoginRequest request, HttpServletRequest http) {
 
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(request.getUsername(), request.getPassword())
@@ -45,12 +47,20 @@ public class AuthController {
         String accessToken = jwtService.generarAccessToken(usuario.getUsername(), usuario.getRol());
         RefreshToken refreshToken = refreshTokenService.crearRefreshToken(usuario.getUsername());
 
+        auditoriaEventoService.registrarEvento(
+                usuario.getUsername(),
+                "LOGIN",
+                http,
+                "Inicio de sesión exitoso"
+        );
+
         AuthResponseDTO response = new AuthResponseDTO();
         response.setAccessToken(accessToken);
         response.setRefreshToken(refreshToken.getToken());
 
         return ResponseEntity.ok(response);
     }
+
 
     
     @PostMapping("/logout")
@@ -63,15 +73,23 @@ public class AuthController {
         }
 
         String token = authHeader.substring(7);
+        String username = jwtService.obtenerUsername(token);
 
         logoutService.logout(token);
+
+        auditoriaEventoService.registrarEvento(
+                username,
+                "LOGOUT",
+                request,
+                "Logout exitoso"
+        );
 
         return ResponseEntity.ok("Logout exitoso");
     }
 
-    
+
     @PostMapping("/refresh")
-    public ResponseEntity<AuthResponseDTO> refresh(@RequestBody RefreshRequestDTO request) {
+    public ResponseEntity<AuthResponseDTO> refresh(@RequestBody RefreshRequestDTO request, HttpServletRequest http) {
 
         RefreshToken refreshToken = refreshTokenService.validarRefreshToken(request.getRefreshToken());
 
@@ -84,11 +102,19 @@ public class AuthController {
         String newAccessToken = jwtService.generarAccessToken(usuario.getUsername(), usuario.getRol());
         RefreshToken newRefreshToken = refreshTokenService.crearRefreshToken(usuario.getUsername());
 
+        auditoriaEventoService.registrarEvento(
+                username,
+                "REFRESH_TOKEN",
+                http,
+                "Refresh token generado"
+        );
+
         AuthResponseDTO response = new AuthResponseDTO();
         response.setAccessToken(newAccessToken);
         response.setRefreshToken(newRefreshToken.getToken());
 
         return ResponseEntity.ok(response);
     }
+
 
 }

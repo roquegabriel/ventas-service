@@ -8,8 +8,10 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+import com.roque.ventas.service.AuditoriaEventoService;
 import com.roque.ventas.service.LogoutService;
 
+import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -20,46 +22,48 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class JwtFilter extends OncePerRequestFilter {
 
-    private final JwtService jwtUtil;
-    private final CustomUserDetailsService userDetailsService;
-    private final LogoutService logoutService;
+	private final JwtService jwtUtil;
+	private final CustomUserDetailsService userDetailsService;
+	private final LogoutService logoutService;
+	private final AuditoriaEventoService auditoriaEventoService;
 
-    @Override
-    protected void doFilterInternal(HttpServletRequest request,
-                                    HttpServletResponse response,
-                                    FilterChain filterChain)
-            throws ServletException, IOException {
+	@Override
+	protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
+			throws ServletException, IOException {
 
-        String authHeader = request.getHeader("Authorization");
+		try {
 
-        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
-            filterChain.doFilter(request, response);
-            return;
-        }
+			String authHeader = request.getHeader("Authorization");
 
-        String token = authHeader.substring(7);
-        String username = jwtUtil.obtenerUsername(token);
+			if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+				filterChain.doFilter(request, response);
+				return;
+			}
 
-        if (logoutService.isBlacklisted(token)) {
-            filterChain.doFilter(request, response);
-            return;
-        }
-        
-        if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+			String token = authHeader.substring(7);
+			String username = jwtUtil.obtenerUsername(token);
 
-            UserDetails userDetails = userDetailsService.loadUserByUsername(username);
+			if (logoutService.isBlacklisted(token)) {
+				filterChain.doFilter(request, response);
+				return;
+			}
 
-            if (jwtUtil.esTokenValido(token)) {
-                UsernamePasswordAuthenticationToken authToken =
-                        new UsernamePasswordAuthenticationToken(
-                                userDetails, null, userDetails.getAuthorities()
-                        );
+			if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
 
-                SecurityContextHolder.getContext().setAuthentication(authToken);
-            }
-        }
+				UserDetails userDetails = userDetailsService.loadUserByUsername(username);
 
-        filterChain.doFilter(request, response);
-    }
+				if (jwtUtil.esTokenValido(token)) {
+					UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(userDetails,
+							null, userDetails.getAuthorities());
+
+					SecurityContextHolder.getContext().setAuthentication(authToken);
+				}
+			}
+
+			filterChain.doFilter(request, response);
+
+		} catch (JwtException e) {
+			auditoriaEventoService.registrarEvento("ANONIMO", "TOKEN_INVALIDO", request, e.getMessage());
+		}
+	}
 }
-
