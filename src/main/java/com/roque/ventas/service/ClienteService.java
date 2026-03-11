@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import com.roque.ventas.annotation.AuditarCambio;
 import com.roque.ventas.entity.Cliente;
 import com.roque.ventas.repository.ClienteRepository;
 
@@ -28,6 +29,7 @@ public class ClienteService {
         return clienteRepository.findAll();
     }
 
+    @AuditarCambio(entidad = "CLIENTE")
     public Cliente actualizar(Long id, Cliente datos) {
         Cliente cliente = obtenerPorId(id);
         cliente.setNombre(datos.getNombre());
