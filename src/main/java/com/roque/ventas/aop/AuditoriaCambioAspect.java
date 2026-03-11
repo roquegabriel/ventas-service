@@ -1,24 +1,23 @@
 package com.roque.ventas.aop;
 
-import java.util.Map;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.util.Optional;
 
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
+import org.aspectj.lang.reflect.MethodSignature;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.roque.ventas.annotation.AuditarCambio;
-import com.roque.ventas.repository.ClienteRepository;
 import com.roque.ventas.service.AuditoriaCambioService;
 
+import jakarta.persistence.EntityManager;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 
@@ -28,7 +27,7 @@ import lombok.RequiredArgsConstructor;
 public class AuditoriaCambioAspect {
 
     private final AuditoriaCambioService auditoriaCambioService;
-    private final ClienteRepository clienteRepository; 
+    private final EntityManager entityManager;
 
     @Around("@annotation(auditarCambio)")
     public Object auditar(ProceedingJoinPoint joinPoint, AuditarCambio auditarCambio) throws Throwable {
@@ -44,13 +43,24 @@ public class AuditoriaCambioAspect {
         String metodoHttp = request.getMethod();
         String endpoint = request.getRequestURI();
 
-        Long id = (Long) joinPoint.getArgs()[0];
+        // 1. Obtener ID del primer argumento (genérico)
+        Object id = extraerId(joinPoint.getArgs());
 
-        Object antes = clienteRepository.findById(id).orElse(null);
-        Object antesClonado = deepCopy(antes);
+        // 2. Obtener clase de la entidad desde el método
+        Class<?> entityClass = obtenerClaseEntidad(joinPoint);
 
+        // 3. Obtener estado ANTES desde la base
+        Object antes = (id != null && entityClass != null)
+                ? entityManager.find(entityClass, id)
+                : null;
+
+        Object antesClonado = auditoriaCambioService.deepCopy(antes);
+
+        // 4. Ejecutar el método real
         Object resultado = joinPoint.proceed();
-        Object despuesClonado = deepCopy(resultado);
+
+        // 5. Estado DESPUÉS
+        Object despuesClonado = auditoriaCambioService.deepCopy(resultado);
 
         auditoriaCambioService.registrar(
                 entidad,
@@ -64,17 +74,29 @@ public class AuditoriaCambioAspect {
 
         return resultado;
     }
-    
-	private Object deepCopy(Object obj) {
-	    try {
-	        ObjectMapper mapper = new ObjectMapper();
-	        mapper.registerModule(new JavaTimeModule());
-	        mapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
 
-	        String json = mapper.writeValueAsString(obj);
-	        return mapper.readValue(json, Map.class); 
-	    } catch (Exception e) {
-	        return "Error serializando objeto";
-	    }
-	}
+    // ---------------------------
+    // Métodos auxiliares genéricos
+    // ---------------------------
+
+    private Object extraerId(Object[] args) {
+        for (Object arg : args) {
+            if (arg instanceof Long) {
+                return arg;
+            }
+            try {
+                Field idField = arg.getClass().getDeclaredField("id");
+                idField.setAccessible(true);
+                return idField.get(arg);
+            } catch (Exception ignored) {}
+        }
+        return null;
+    }
+
+    private Class<?> obtenerClaseEntidad(ProceedingJoinPoint joinPoint) {
+        Method method = ((MethodSignature) joinPoint.getSignature()).getMethod();
+        return method.getReturnType();
+    }
+
 }
+

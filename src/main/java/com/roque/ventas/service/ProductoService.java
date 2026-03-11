@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import com.roque.ventas.annotation.AuditarCambio;
 import com.roque.ventas.entity.Producto;
 import com.roque.ventas.repository.ProductoRepository;
 
@@ -28,6 +29,7 @@ public class ProductoService {
         return productoRepository.findAll();
     }
 
+    @AuditarCambio(entidad = "PRODUCTO")
     public Producto actualizar(Long id, Producto datos) {
         Producto producto = obtenerPorId(id);
         producto.setNombre(datos.getNombre());

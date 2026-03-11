@@ -1,6 +1,8 @@
 package com.roque.ventas.service;
 
 import java.time.LocalDateTime;
+import java.util.Map;
+
 import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -34,6 +36,18 @@ public class AuditoriaCambioService {
 	        mapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
 
 	        return mapper.writeValueAsString(obj);
+	    } catch (Exception e) {
+	        return "Error serializando objeto";
+	    }
+	}
+	public Object deepCopy(Object obj) {
+	    try {
+	        ObjectMapper mapper = new ObjectMapper();
+	        mapper.registerModule(new JavaTimeModule());
+	        mapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+
+	        String json = mapper.writeValueAsString(obj);
+	        return mapper.readValue(json, Map.class); 
 	    } catch (Exception e) {
 	        return "Error serializando objeto";
 	    }

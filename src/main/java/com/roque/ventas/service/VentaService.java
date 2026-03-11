@@ -6,6 +6,7 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import com.roque.ventas.annotation.AuditarCambio;
 import com.roque.ventas.entity.Cliente;
 import com.roque.ventas.entity.DetalleVenta;
 import com.roque.ventas.entity.Producto;
@@ -26,6 +27,7 @@ public class VentaService {
     private final ProductoService productoService;
 
     @Transactional
+    @AuditarCambio(entidad = "VENTA")
     public Venta registrarVenta(Long clienteId, Long usuarioId, List<DetalleVenta> detalles) {
 
         Cliente cliente = clienteService.obtenerPorId(clienteId);
