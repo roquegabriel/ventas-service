@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import com.roque.ventas.annotation.AuditarCambio;
+import com.roque.ventas.annotation.AuditarEliminacion;
 import com.roque.ventas.entity.Producto;
 import com.roque.ventas.repository.ProductoRepository;
 
@@ -49,4 +50,10 @@ public class ProductoService {
         producto.setStock(producto.getStock() - cantidad);
         productoRepository.save(producto);
     }
+    
+    @AuditarEliminacion(entidad = "PRODUCTO", tipo = Producto.class)
+    public void eliminarProducto(Long id) {
+        productoRepository.deleteById(id);
+    }
+
 }

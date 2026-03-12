@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import com.roque.ventas.annotation.AuditarCambio;
+import com.roque.ventas.annotation.AuditarEliminacion;
 import com.roque.ventas.entity.Cliente;
 import com.roque.ventas.repository.ClienteRepository;
 
@@ -40,7 +41,9 @@ public class ClienteService {
         return clienteRepository.save(cliente);
     }
 
+    @AuditarEliminacion(entidad = "CLIENTE", tipo = Cliente.class)
     public void eliminar(Long id) {
         clienteRepository.deleteById(id);
     }
+
 }

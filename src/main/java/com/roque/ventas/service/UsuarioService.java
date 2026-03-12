@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import com.roque.ventas.annotation.AuditarEliminacion;
 import com.roque.ventas.entity.Usuario;
 import com.roque.ventas.repository.UsuarioRepository;
 
@@ -34,4 +35,10 @@ public class UsuarioService {
         usuario.setActivo(false);
         return usuarioRepository.save(usuario);
     }
+    
+    @AuditarEliminacion(entidad = "USUARIO", tipo = Usuario.class)
+    public void eliminarVenta(Usuario usuario) {
+    	usuarioRepository.delete(usuario);
+    }
+
 }
