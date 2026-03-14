@@ -9,6 +9,7 @@ import com.roque.ventas.annotation.AuditarEliminacion;
 import com.roque.ventas.entity.Producto;
 import com.roque.ventas.repository.ProductoRepository;
 
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -40,6 +41,7 @@ public class ProductoService {
         return productoRepository.save(producto);
     }
 
+    @Transactional
     public void descontarStock(Long productoId, int cantidad) {
         Producto producto = obtenerPorId(productoId);
 

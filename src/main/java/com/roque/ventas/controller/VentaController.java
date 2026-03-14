@@ -15,6 +15,7 @@ import com.roque.ventas.dto.response.VentaResponseDTO;
 import com.roque.ventas.entity.DetalleVenta;
 import com.roque.ventas.entity.Producto;
 import com.roque.ventas.entity.Venta;
+import com.roque.ventas.mapper.DetalleVentaMapper;
 import com.roque.ventas.mapper.VentaMapper;
 import com.roque.ventas.service.VentaService;
 
@@ -28,23 +29,13 @@ public class VentaController {
 
     private final VentaService ventaService;
     private final VentaMapper ventaMapper;
+    private final DetalleVentaMapper detalleVentaMapper;
 
     @PostMapping
-    public ResponseEntity<VentaResponseDTO> registrar(@Valid @RequestBody VentaRequestDTO dto) {
+    public ResponseEntity<VentaResponseDTO> registrar(
+            @Valid @RequestBody VentaRequestDTO dto) {
 
-        // Convertimos los detalles del DTO a entidades mínimas
-        List<DetalleVenta> detalles = dto.getDetalles().stream()
-                .map(d -> DetalleVenta.builder()
-                        .producto(Producto.builder().id(d.getProductoId()).build())
-                        .cantidad(d.getCantidad())
-                        .build()
-                ).toList();
-
-        Venta venta = ventaService.registrarVenta(
-                dto.getClienteId(),
-                dto.getUsuarioId(),
-                detalles
-        ); 
+        Venta venta = ventaService.registrarVenta(dto);
 
         return ResponseEntity.ok(ventaMapper.toResponse(venta));
     }
@@ -59,7 +50,7 @@ public class VentaController {
     @GetMapping
     public ResponseEntity<List<VentaResponseDTO>> listar() {
         return ResponseEntity.ok(
-                ventaMapper.toResponseList(ventaService.listar())
+                ventaMapper.toResponseList(ventaService.listarVentas())
         );
     }
 }

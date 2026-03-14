@@ -2,12 +2,16 @@ package com.roque.ventas.service;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
 
 import com.roque.ventas.annotation.AuditarCambio;
+import com.roque.ventas.annotation.AuditarConsulta;
 import com.roque.ventas.annotation.AuditarEliminacion;
+import com.roque.ventas.dto.request.DetalleVentaRequestDTO;
+import com.roque.ventas.dto.request.VentaRequestDTO;
 import com.roque.ventas.entity.Cliente;
 import com.roque.ventas.entity.DetalleVenta;
 import com.roque.ventas.entity.Producto;
@@ -23,44 +27,49 @@ import lombok.RequiredArgsConstructor;
 public class VentaService {
 
     private final VentaRepository ventaRepository;
+    private final ProductoService productoService;
     private final ClienteService clienteService;
     private final UsuarioService usuarioService;
-    private final ProductoService productoService;
+    
 
     @Transactional
     @AuditarCambio(entidad = "VENTA")
-    public Venta registrarVenta(Long clienteId, Long usuarioId, List<DetalleVenta> detalles) {
+    public Venta registrarVenta(VentaRequestDTO dto) {
 
-        Cliente cliente = clienteService.obtenerPorId(clienteId);
-        Usuario usuario = usuarioService.obtenerPorId(usuarioId);
+        Cliente cliente = clienteService.obtenerPorId(dto.getClienteId());
+        Usuario usuario = usuarioService.obtenerPorId(dto.getUsuarioId());
 
         Venta venta = Venta.builder()
                 .cliente(cliente)
                 .usuario(usuario)
                 .fecha(LocalDate.now())
+                .detalles(new ArrayList<>())
                 .build();
 
         BigDecimal total = BigDecimal.ZERO;
 
-        for (DetalleVenta d : detalles) {
+        for (DetalleVentaRequestDTO item : dto.getDetalles()) {
 
-            Producto producto = productoService.obtenerPorId(d.getProducto().getId());
+            Producto producto = productoService.obtenerPorId(item.getProductoId());
 
-            // Validar stock
-            productoService.descontarStock(producto.getId(), d.getCantidad());
+            productoService.descontarStock(producto.getId(), item.getCantidad());
 
-            // Calcular subtotal
             BigDecimal subtotal = producto.getPrecio()
-                    .multiply(BigDecimal.valueOf(d.getCantidad()));
+                    .multiply(BigDecimal.valueOf(item.getCantidad()));
 
-            d.setVenta(venta);
-            d.setPrecioUnitario(producto.getPrecio());
-            d.setSubtotal(subtotal);
+            DetalleVenta detalle = new DetalleVenta();
+
+            detalle.setVenta(venta);
+            detalle.setProducto(producto);
+            detalle.setCantidad(item.getCantidad());
+            detalle.setPrecioUnitario(producto.getPrecio());
+            detalle.setSubtotal(subtotal);
+
+            venta.agregarDetalle(detalle);
 
             total = total.add(subtotal);
         }
 
-        venta.setDetalles(detalles);
         venta.setTotal(total);
 
         return ventaRepository.save(venta);
@@ -71,9 +80,11 @@ public class VentaService {
                 .orElseThrow(() -> new RuntimeException("Venta no encontrada"));
     }
 
-    public List<Venta> listar() {
+    @AuditarConsulta(entidad = "VENTA", descripcion = "Listado de ventas")
+    public List<Venta> listarVentas() {
         return ventaRepository.findAll();
     }
+
     
     @AuditarEliminacion(entidad = "VENTA", tipo = Venta.class)
     public void eliminarVenta(Venta venta) {

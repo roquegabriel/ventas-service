@@ -43,23 +43,18 @@ public class AuditoriaCambioAspect {
         String metodoHttp = request.getMethod();
         String endpoint = request.getRequestURI();
 
-        // 1. Obtener ID del primer argumento (genérico)
         Object id = extraerId(joinPoint.getArgs());
 
-        // 2. Obtener clase de la entidad desde el método
         Class<?> entityClass = obtenerClaseEntidad(joinPoint);
 
-        // 3. Obtener estado ANTES desde la base
         Object antes = (id != null && entityClass != null)
                 ? entityManager.find(entityClass, id)
                 : null;
 
         Object antesClonado = auditoriaCambioService.deepCopy(antes);
 
-        // 4. Ejecutar el método real
         Object resultado = joinPoint.proceed();
 
-        // 5. Estado DESPUÉS
         Object despuesClonado = auditoriaCambioService.deepCopy(resultado);
 
         auditoriaCambioService.registrar(
@@ -74,10 +69,6 @@ public class AuditoriaCambioAspect {
 
         return resultado;
     }
-
-    // ---------------------------
-    // Métodos auxiliares genéricos
-    // ---------------------------
 
     private Object extraerId(Object[] args) {
         for (Object arg : args) {

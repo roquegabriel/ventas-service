@@ -85,9 +85,5 @@ public class AuditoriaEliminacionAspect {
         return null;
     }
 
-    private Class<?> obtenerClaseEntidad(ProceedingJoinPoint joinPoint) {
-        Method method = ((MethodSignature) joinPoint.getSignature()).getMethod();
-        return method.getReturnType();
-    }
 }
 
