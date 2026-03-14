@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import com.roque.ventas.annotation.AuditarCambio;
+import com.roque.ventas.annotation.AuditarConsulta;
 import com.roque.ventas.annotation.AuditarEliminacion;
 import com.roque.ventas.entity.Cliente;
 import com.roque.ventas.repository.ClienteRepository;
@@ -21,6 +22,7 @@ public class ClienteService {
         return clienteRepository.save(cliente);
     }
 
+    @AuditarConsulta(entidad = "CLIENTE", descripcion = "Consulta de datos personales")
     public Cliente obtenerPorId(Long id) {
         return clienteRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Cliente no encontrado"));
