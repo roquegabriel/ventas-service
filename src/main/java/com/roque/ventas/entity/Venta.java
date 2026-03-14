@@ -65,4 +65,10 @@ public class Venta {
 
     @LastModifiedDate
     private LocalDateTime fechaModificacion;
+    
+    public void agregarDetalle(DetalleVenta detalle){
+        detalles.add(detalle);
+        detalle.setVenta(this);
+    }
+    
 }
