@@ -12,10 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.roque.ventas.dto.request.VentaRequestDTO;
 import com.roque.ventas.dto.response.VentaResponseDTO;
-import com.roque.ventas.entity.DetalleVenta;
-import com.roque.ventas.entity.Producto;
 import com.roque.ventas.entity.Venta;
-import com.roque.ventas.mapper.DetalleVentaMapper;
 import com.roque.ventas.mapper.VentaMapper;
 import com.roque.ventas.service.VentaService;
 
@@ -29,8 +26,6 @@ public class VentaController {
 
     private final VentaService ventaService;
     private final VentaMapper ventaMapper;
-    private final DetalleVentaMapper detalleVentaMapper;
-
     @PostMapping
     public ResponseEntity<VentaResponseDTO> registrar(
             @Valid @RequestBody VentaRequestDTO dto) {

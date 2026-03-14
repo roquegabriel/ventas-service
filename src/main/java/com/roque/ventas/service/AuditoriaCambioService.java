@@ -40,6 +40,7 @@ public class AuditoriaCambioService {
 	        return "Error serializando objeto";
 	    }
 	}
+	
 	public Object deepCopy(Object obj) {
 	    try {
 	        ObjectMapper mapper = new ObjectMapper();
@@ -47,10 +48,12 @@ public class AuditoriaCambioService {
 	        mapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
 
 	        String json = mapper.writeValueAsString(obj);
-	        return mapper.readValue(json, Map.class); 
+	        return mapper.readValue(json, Map.class);
+
 	    } catch (Exception e) {
-	        return "Error serializando objeto";
+	        return "Error serializando objeto: " + e.getMessage();
 	    }
 	}
+
 
 }

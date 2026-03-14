@@ -56,6 +56,15 @@ public class AuditoriaCambioAspect {
         Object resultado = joinPoint.proceed();
 
         Object despuesClonado = auditoriaCambioService.deepCopy(resultado);
+        
+        String detalle;
+        if (antes == null && despuesClonado != null) {
+            detalle = "Creación de entidad " + entidad;
+        } else if (antes != null && despuesClonado != null) {
+            detalle = "Modificación de entidad " + entidad;
+        } else {
+            detalle = "Cambio en entidad " + entidad;
+        }
 
         auditoriaCambioService.registrar(
                 entidad,
@@ -64,7 +73,7 @@ public class AuditoriaCambioAspect {
                 endpoint,
                 antesClonado,
                 despuesClonado,
-                "Cambio en entidad " + entidad
+                detalle
         );
 
         return resultado;
@@ -90,4 +99,5 @@ public class AuditoriaCambioAspect {
     }
 
 }
+
 
