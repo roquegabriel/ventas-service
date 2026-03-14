@@ -8,6 +8,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import jakarta.persistence.OptimisticLockException;
 import jakarta.servlet.http.HttpServletRequest;
 
 @RestControllerAdvice
@@ -70,5 +71,16 @@ public class GlobalExceptionHandler {
                 .build();
 
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
+    }
+    
+    @ExceptionHandler(OptimisticLockException.class)
+    public ResponseEntity<ApiError> handleOptimisticLock(OptimisticLockException ex, HttpServletRequest request) {
+    	ApiError error = ApiError.builder()
+    			.timestamp(LocalDateTime.now())
+    			.status(HttpStatus.CONFLICT.value())
+    			.error("El producto fue modificado por otra transacción")
+    			.message(ex.getMessage())
+    			.path(request.getRequestURI()).build();
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
     }
 }
