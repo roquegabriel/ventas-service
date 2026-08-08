@@ -1,4 +1,4 @@
-package com.roque.ventas.aop;
+package com.roque.ventas.infrastructure.aop;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -14,8 +14,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
-import com.roque.ventas.annotation.AuditarEliminacion;
-import com.roque.ventas.service.AuditoriaCambioService;
+import com.roque.ventas.annotation.AuditarCambio;
+import com.roque.ventas.infrastructure.audit.AuditoriaCambioService;
 
 import jakarta.persistence.EntityManager;
 import jakarta.servlet.http.HttpServletRequest;
@@ -24,13 +24,13 @@ import lombok.RequiredArgsConstructor;
 @Aspect
 @Component
 @RequiredArgsConstructor
-public class AuditoriaEliminacionAspect {
+public class AuditoriaCambioAspect {
 
     private final AuditoriaCambioService auditoriaCambioService;
     private final EntityManager entityManager;
 
-    @Around("@annotation(auditarEliminacion)")
-    public Object auditarEliminacion(ProceedingJoinPoint joinPoint, AuditarEliminacion auditarEliminacion) throws Throwable {
+    @Around("@annotation(auditarCambio)")
+    public Object auditar(ProceedingJoinPoint joinPoint, AuditarCambio auditarCambio) throws Throwable {
 
         HttpServletRequest request =
                 ((ServletRequestAttributes) RequestContextHolder.currentRequestAttributes()).getRequest();
@@ -39,13 +39,13 @@ public class AuditoriaEliminacionAspect {
                 .map(Authentication::getName)
                 .orElse("ANONIMO");
 
-        String entidad = auditarEliminacion.entidad();
+        String entidad = auditarCambio.entidad();
         String metodoHttp = request.getMethod();
         String endpoint = request.getRequestURI();
 
         Object id = extraerId(joinPoint.getArgs());
 
-        Class<?> entityClass = auditarEliminacion.tipo();
+        Class<?> entityClass = obtenerClaseEntidad(joinPoint);
 
         Object antes = (id != null && entityClass != null)
                 ? entityManager.find(entityClass, id)
@@ -55,7 +55,16 @@ public class AuditoriaEliminacionAspect {
 
         Object resultado = joinPoint.proceed();
 
-        Object despuesClonado = null;
+        Object despuesClonado = auditoriaCambioService.deepCopy(resultado);
+        
+        String detalle;
+        if (antes == null && despuesClonado != null) {
+            detalle = "Creación de entidad " + entidad;
+        } else if (antes != null && despuesClonado != null) {
+            detalle = "Modificación de entidad " + entidad;
+        } else {
+            detalle = "Cambio en entidad " + entidad;
+        }
 
         auditoriaCambioService.registrar(
                 entidad,
@@ -64,12 +73,11 @@ public class AuditoriaEliminacionAspect {
                 endpoint,
                 antesClonado,
                 despuesClonado,
-                "Eliminación de entidad " + entidad
+                detalle
         );
 
         return resultado;
     }
-
 
     private Object extraerId(Object[] args) {
         for (Object arg : args) {
@@ -85,5 +93,11 @@ public class AuditoriaEliminacionAspect {
         return null;
     }
 
+    private Class<?> obtenerClaseEntidad(ProceedingJoinPoint joinPoint) {
+        Method method = ((MethodSignature) joinPoint.getSignature()).getMethod();
+        return method.getReturnType();
+    }
+
 }
+
 

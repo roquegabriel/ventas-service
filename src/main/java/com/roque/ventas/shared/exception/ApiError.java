@@ -1,4 +1,4 @@
-package com.roque.ventas.exception;
+package com.roque.ventas.shared.exception;
 
 import java.time.LocalDateTime;
 

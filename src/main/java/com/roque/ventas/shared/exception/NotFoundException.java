@@ -1,4 +1,4 @@
-package com.roque.ventas.exception;
+package com.roque.ventas.shared.exception;
 
 public class NotFoundException extends RuntimeException {
     private static final long serialVersionUID = 1L;

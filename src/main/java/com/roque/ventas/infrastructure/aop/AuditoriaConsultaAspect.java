@@ -1,4 +1,4 @@
-package com.roque.ventas.aop;
+package com.roque.ventas.infrastructure.aop;
 
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.annotation.Aspect;
@@ -8,7 +8,7 @@ import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
 import com.roque.ventas.annotation.AuditarConsulta;
-import com.roque.ventas.service.AuditoriaConsultaService;
+import com.roque.ventas.infrastructure.audit.AuditoriaConsultaService;
 
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;

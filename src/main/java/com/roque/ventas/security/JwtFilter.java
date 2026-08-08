@@ -8,7 +8,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-import com.roque.ventas.service.AuditoriaEventoService;
+import com.roque.ventas.infrastructure.audit.AuditoriaEventoService;
 import com.roque.ventas.service.LogoutService;
 
 import io.jsonwebtoken.JwtException;

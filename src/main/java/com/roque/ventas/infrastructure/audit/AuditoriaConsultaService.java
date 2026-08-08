@@ -1,4 +1,4 @@
-package com.roque.ventas.service;
+package com.roque.ventas.infrastructure.audit;
 
 import java.time.LocalDateTime;
 import java.util.Optional;

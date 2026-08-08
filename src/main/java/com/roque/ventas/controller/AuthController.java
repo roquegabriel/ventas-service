@@ -13,9 +13,9 @@ import com.roque.ventas.dto.request.RefreshRequestDTO;
 import com.roque.ventas.dto.response.AuthResponseDTO;
 import com.roque.ventas.entity.RefreshToken;
 import com.roque.ventas.entity.Usuario;
+import com.roque.ventas.infrastructure.audit.AuditoriaEventoService;
 import com.roque.ventas.repository.UsuarioRepository;
 import com.roque.ventas.security.JwtService;
-import com.roque.ventas.service.AuditoriaEventoService;
 import com.roque.ventas.service.LogoutService;
 import com.roque.ventas.service.RefreshTokenService;
 
